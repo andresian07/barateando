@@ -1,5 +1,6 @@
 package barateando.service;
 
+import barateando.security.AutenticacionUtil;
 import barateando.web.exception.RecursoNoEncontradoException;
 
 import barateando.persistence.entity.GastoEntity;
@@ -22,16 +23,27 @@ public class GastoService {
     private final GastoRepository gastoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ViajeRepository viajeRepository;
+    private final AutenticacionUtil autenticacionUtil;
 
     public GastoDto get(Long id){
         GastoEntity gasto = this.gastoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("no se encontro el gasto: " + id));
+
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = gasto.getViaje().getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+
+        if (!esParticipante) {
+            throw new RecursoNoEncontradoException("Gasto no encontrado: " + id);
+        }
+
         return toDto(gasto);
     }
 
     public List<GastoDto> getAll(){
-
-        return this.gastoRepository.findAll().stream()
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        return this.gastoRepository.findAll().stream().filter(gasto -> gasto.getViaje().getParticipantes()
+                        .stream().anyMatch(p -> p.getId().equals(usuarioActual.getId())))
                 .map(this::toDto)
                 .toList();
     }
@@ -60,6 +72,14 @@ public class GastoService {
         GastoEntity existente = gastoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("no se encontro el gasto: " + id));
 
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = existente.getViaje().getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+
+        if (!esParticipante) {
+            throw new RecursoNoEncontradoException("Gasto no encontrado: " + id);
+        }
+
         if (gasto.monto() != null){
             existente.setMonto(gasto.monto());
         }
@@ -77,9 +97,18 @@ public class GastoService {
     }
 
     public void delete(Long id){
-        if (!gastoRepository.existsById(id)){
-            throw new RecursoNoEncontradoException("no se encontro el gasto: " + id);
+        GastoEntity existente = gastoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("no se encontro el gasto: " + id));
+
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = existente.getViaje().getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+
+        if (!esParticipante) {
+            throw new RecursoNoEncontradoException("Gasto no encontrado: " + id);
         }
+
+
         this.gastoRepository.deleteById(id);
     }
 

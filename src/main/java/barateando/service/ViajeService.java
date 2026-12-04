@@ -1,5 +1,6 @@
 package barateando.service;
 
+import barateando.security.AutenticacionUtil;
 import barateando.web.exception.RecursoNoEncontradoException;
 
 import barateando.persistence.entity.GastoEntity;
@@ -29,6 +30,7 @@ public class ViajeService {
     private final PresupuestoRepository presupuestoRepository;
     private final GastoRepository gastoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AutenticacionUtil autenticacionUtil;
 
     public ViajeDto crear(ViajeRequest request){
         ViajeEntity newViaje = new ViajeEntity();
@@ -37,6 +39,13 @@ public class ViajeService {
         newViaje.setFechaInicio(request.fechaInicio());
         newViaje.setFechaFin(request.fechaFin());
 
+
+
+
+
+        UsuarioEntity usuarioActual = this.autenticacionUtil.usuarioActual();
+        newViaje.getParticipantes().add(usuarioActual);
+
         this.viajeRepository.save(newViaje);
         return toDto(newViaje);
     }
@@ -44,16 +53,38 @@ public class ViajeService {
     public ViajeDto get(Long id){
         ViajeEntity viaje = viajeRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Viaje no encontrado: " + id));
+
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = viaje.getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+
+        if (!esParticipante) {
+            throw new RecursoNoEncontradoException("Viaje no encontrado: " + id);
+        }
+
         return toDto(viaje);
     }
 
     public List<ViajeDto> getAll(){
-        return this.viajeRepository.findAll().stream().map(this::toDto).toList();
-    }
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
 
-    public ViajeDto update(Long id, ViajeUpdate viaje){
+        return this.viajeRepository.findAll().stream()
+                .filter(viaje -> viaje.getParticipantes().stream()
+                        .anyMatch(p -> p.getId().equals(usuarioActual.getId())))
+                .map(this::toDto)
+                .toList(); }
+
+        public ViajeDto update(Long id, ViajeUpdate viaje){
         ViajeEntity viajeEntity = this.viajeRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("el viaje no se encontro: " + id));
+
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = viajeEntity.getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+
+        if (!esParticipante) {
+            throw new RecursoNoEncontradoException("el viaje no se encontro: " + id);
+        }
 
         if(viaje.nombre() != null){
             viajeEntity.setNombre(viaje.nombre());
@@ -76,9 +107,15 @@ public class ViajeService {
     }
 
     public void delete(Long id){
-        if (!viajeRepository.existsById(id)){
-            throw new RecursoNoEncontradoException("el viaje no se encontro: " + id);
+        ViajeEntity viajeEntity = viajeRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Viaje no encontrado: " + id));
+        UsuarioEntity usuarioActual = autenticacionUtil.usuarioActual();
+        boolean esParticipante = viajeEntity.getParticipantes().stream()
+                .anyMatch(p -> p.getId().equals(usuarioActual.getId()));
+        if(!esParticipante){
+           throw new RecursoNoEncontradoException("viaje no encontrado " + id);
         }
+
         viajeRepository.deleteById(id);
     }
 

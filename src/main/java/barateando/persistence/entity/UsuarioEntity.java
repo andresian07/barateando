@@ -29,6 +29,9 @@ public class UsuarioEntity {
     @Column(name = "email", nullable = false, length = 120)
     private String email;
 
+    @Column(name = "password", nullable = false, length = 60)
+    private String password;
+
     @ManyToMany(mappedBy = "participantes")
     @JsonIgnore
     private List<ViajeEntity> viajes = new ArrayList<>();

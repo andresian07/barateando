@@ -1,5 +1,7 @@
 package barateando.web.controller;
 
+import barateando.security.JwtService;
+import barateando.security.UsuarioDetailsService;
 import barateando.service.GastoService;
 import barateando.web.dto.GastoDto;
 import barateando.web.dto.GastoRequest;
@@ -9,6 +11,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +35,13 @@ public class GastoControllerTest {
     @MockitoBean
     private GastoService gastoService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UsuarioDetailsService usuarioDetailsService;
+
+    @WithMockUser
     @Test
     void getDevuelveElGastoCuandoExiste() throws Exception {
         GastoDto dtoFalso = new GastoDto(1L, new BigDecimal("100"), "Cena", LocalDate.now(), "Ana");
@@ -43,6 +53,7 @@ public class GastoControllerTest {
                 .andExpect(jsonPath("$.monto").value(100));
     }
 
+    @WithMockUser
     @Test
     void getAllGastos() throws Exception {
         GastoDto dto1 = new GastoDto(1L, new BigDecimal("100"), "Cena", LocalDate.now(), "Ana");
@@ -57,6 +68,7 @@ public class GastoControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void crearGasto() throws Exception {
       GastoRequest  requestFalso = new GastoRequest(new BigDecimal("200"), "Almuerzo", LocalDate.now(), 1L, 1L);
@@ -73,6 +85,7 @@ public class GastoControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void deleteEliminaElGasto() throws Exception {
         mockMvc.perform(delete("/barateando/gastos/1"))
@@ -81,7 +94,7 @@ public class GastoControllerTest {
         Mockito.verify(gastoService).delete(1L);
     }
 
-
+    @WithMockUser
     @Test
     void updateActualizaElGasto() throws Exception{
         GastoUpdate gastoUpdate = new GastoUpdate(new BigDecimal(200),"voleto avion", LocalDate.now());

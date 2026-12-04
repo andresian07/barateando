@@ -24,6 +24,7 @@ public class UsuarioRepositoryTest {
         UsuarioEntity usuario = new UsuarioEntity();
         usuario.setNombre("Andres");
         usuario.setEmail("andres@gmail.com");
+        usuario.setPassword("hashFalso");
         this.usuarioRepository.save(usuario);
 
 

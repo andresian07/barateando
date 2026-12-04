@@ -7,5 +7,7 @@ public record UsuarioUpdate(
         @Size(max = 120)
         String nombre,
         @Email @Size(max = 120)
-        String email
+        String email,
+        @Size(min = 8, max = 72)
+        String password
 ) { }

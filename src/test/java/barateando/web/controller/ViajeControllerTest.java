@@ -1,5 +1,7 @@
 package barateando.web.controller;
 
+import barateando.security.JwtService;
+import barateando.security.UsuarioDetailsService;
 import barateando.service.ViajeService;
 import barateando.web.dto.*;
 import org.junit.jupiter.api.Test;
@@ -7,6 +9,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
@@ -30,6 +33,13 @@ public class ViajeControllerTest {
     @MockitoBean
     private ViajeService viajeService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UsuarioDetailsService usuarioDetailsService;
+
+    @WithMockUser
     @Test
     void getDevuelveElViajeCuandoExiste() throws Exception {
         ViajeDto dtoFalso = new ViajeDto(1L, "Vacaciones", "Bariloche", LocalDate.now(), LocalDate.now().plusDays(5), List.of());
@@ -41,6 +51,7 @@ public class ViajeControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Vacaciones"));
     }
 
+    @WithMockUser
     @Test
     void getAllViajes() throws Exception {
         ViajeDto viaje1 = new ViajeDto(1L, "Vacaciones", "Bariloche", LocalDate.now(), LocalDate.now().plusDays(5), List.of());
@@ -54,6 +65,7 @@ public class ViajeControllerTest {
                 .andExpect(jsonPath("$[1].nombre").value("Trabajo"));
     }
 
+    @WithMockUser
     @Test
     void crearViaje() throws Exception {
         ViajeRequest requestFalso = new ViajeRequest("Vacaciones", "Bariloche", LocalDate.now(), LocalDate.now().plusDays(5));
@@ -68,6 +80,7 @@ public class ViajeControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Vacaciones"));
     }
 
+    @WithMockUser
     @Test
     void updateViaje() throws Exception {
         ViajeUpdate updateFalso = new ViajeUpdate("Vacaciones actualizadas", "Ushuaia", LocalDate.now(), LocalDate.now().plusDays(7));
@@ -82,6 +95,7 @@ public class ViajeControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Vacaciones actualizadas"));
     }
 
+    @WithMockUser
     @Test
     void deleteViaje() throws Exception {
         mockMvc.perform(delete("/barateando/viajes/1"))
@@ -90,6 +104,7 @@ public class ViajeControllerTest {
         Mockito.verify(viajeService).delete(1L);
     }
 
+    @WithMockUser
     @Test
     void agregarParticipanteAlViaje() throws Exception {
         UsuarioDto participante = new UsuarioDto(2L, "Marta", "marta@mail.com");
@@ -100,6 +115,7 @@ public class ViajeControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void getResumenViaje() throws Exception {
         ResumenViaje resumenFalso = new ResumenViaje(new BigDecimal("1000"), new BigDecimal("300"), new BigDecimal("700"));
@@ -108,6 +124,7 @@ public class ViajeControllerTest {
                 .andExpect(status().isOk());
     }
 
+    @WithMockUser
     @Test
     void gastoPorViaje() throws Exception {
         GastoDto gasto1 = new GastoDto(1L, new BigDecimal("100"), "Cena", LocalDate.now(), "Ana");

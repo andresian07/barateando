@@ -1,5 +1,7 @@
 package barateando.web.controller;
 
+import barateando.security.JwtService;
+import barateando.security.UsuarioDetailsService;
 import barateando.service.PresupuestoService;
 import barateando.web.dto.PresupuestoDto;
 import barateando.web.dto.PresupuestoRequest;
@@ -9,6 +11,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
@@ -31,6 +34,13 @@ public class PresupuestoControllerTest {
     @MockitoBean
     private PresupuestoService presupuestoService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UsuarioDetailsService usuarioDetailsService;
+
+    @WithMockUser
     @Test
     void getDevuelveElPresupuestoCuandoExiste() throws Exception {
         PresupuestoDto dtoFalso = new PresupuestoDto(1L, new BigDecimal("1000"), 1L);
@@ -42,6 +52,7 @@ public class PresupuestoControllerTest {
                 .andExpect(jsonPath("$.montoPresupuesto").value(1000));
     }
 
+    @WithMockUser
     @Test
     void getAllPresupuestos() throws Exception {
         PresupuestoDto presupuesto1 = new PresupuestoDto(1L, new BigDecimal("1000"), 1L);
@@ -55,6 +66,7 @@ public class PresupuestoControllerTest {
                 .andExpect(jsonPath("$[1].montoPresupuesto").value(500));
     }
 
+    @WithMockUser
     @Test
     void crearPresupuesto() throws Exception {
         PresupuestoRequest requestFalso = new PresupuestoRequest(new BigDecimal("1000"), 1L);
@@ -69,6 +81,7 @@ public class PresupuestoControllerTest {
                 .andExpect(jsonPath("$.montoPresupuesto").value(1000));
     }
 
+    @WithMockUser
     @Test
     void updatePresupuesto() throws Exception {
         PresupuestoUpdate updateFalso = new PresupuestoUpdate(new BigDecimal("1500"));
@@ -83,6 +96,7 @@ public class PresupuestoControllerTest {
                 .andExpect(jsonPath("$.montoPresupuesto").value(1500));
     }
 
+    @WithMockUser
     @Test
     void deletePresupuesto() throws Exception {
         mockMvc.perform(delete("/barateando/presupuestos/1"))

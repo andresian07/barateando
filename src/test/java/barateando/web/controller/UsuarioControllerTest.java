@@ -1,5 +1,8 @@
 package barateando.web.controller;
 
+import barateando.security.JwtAuthFilter;
+import barateando.security.JwtService;
+import barateando.security.UsuarioDetailsService;
 import barateando.service.UsuarioService;
 import barateando.web.dto.UsuarioDto;
 import barateando.web.dto.UsuarioRequest;
@@ -9,6 +12,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
@@ -30,6 +34,13 @@ public class UsuarioControllerTest {
     @MockitoBean
     private UsuarioService usuarioService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UsuarioDetailsService usuarioDetailsService;
+
+    @WithMockUser
     @Test
     void getDevuelveUsuarioCuandoExiste() throws Exception{
         UsuarioDto dtoFalso = new UsuarioDto(1L, "Andrés", "andres@mail.com");
@@ -39,6 +50,7 @@ public class UsuarioControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Andrés"));
     }
 
+    @WithMockUser
     @Test
     void getAllUsuarios() throws Exception{
         UsuarioDto usuario1 = new UsuarioDto(1L, "Andrés", "andres@mail.com");
@@ -52,9 +64,10 @@ public class UsuarioControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void crearUsuario() throws Exception{
-        UsuarioRequest requestFalso = new UsuarioRequest("Andrés", "andres@mail.com");
+        UsuarioRequest requestFalso = new UsuarioRequest("Andrés", "andres@mail.com", "password123");
         UsuarioDto dtoCreado = new UsuarioDto(1L, "Andrés", "andres@mail.com");
         Mockito.when(usuarioService.crear(requestFalso)).thenReturn(dtoCreado);
         mockMvc.perform(post("/barateando/usuarios")
@@ -64,9 +77,10 @@ public class UsuarioControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Andrés"));
     }
 
+    @WithMockUser
     @Test
     void updateUsuario() throws Exception{
-        UsuarioUpdate updateFalso = new UsuarioUpdate("Andrés Zuluaga", "andres.nuevo@mail.com");
+        UsuarioUpdate updateFalso = new UsuarioUpdate("Andrés Zuluaga", "andres.nuevo@mail.com", null);
         UsuarioDto dtoActualizado = new UsuarioDto(1L, "Andrés Zuluaga", "andres.nuevo@mail.com");
         Mockito.when(usuarioService.update(1L,updateFalso)).thenReturn(dtoActualizado);
         mockMvc.perform(put("/barateando/usuarios/1")
@@ -77,6 +91,7 @@ public class UsuarioControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void deleteUsuario() throws Exception{
         mockMvc.perform(delete("/barateando/usuarios/1"))

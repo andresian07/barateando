@@ -1,11 +1,14 @@
 package barateando.web.exception;
 
+import barateando.security.JwtService;
+import barateando.security.UsuarioDetailsService;
 import barateando.service.GastoService;
 import barateando.web.controller.GastoController;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,6 +24,13 @@ public class GlobalExceptionHandlerTest {
     @MockitoBean
     private GastoService gastoService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UsuarioDetailsService usuarioDetailsService;
+
+    @WithMockUser
     @Test
     void devuelve404CuandoElRecursoNoExiste() throws Exception {
         Mockito.when(gastoService.get(1L)).thenThrow(new RecursoNoEncontradoException("no se encontro el gasto"));
