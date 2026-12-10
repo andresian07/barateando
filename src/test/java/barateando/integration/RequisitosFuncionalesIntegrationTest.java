@@ -1,0 +1,317 @@
+package barateando.integration;
+
+import barateando.persistence.entity.ViajeEntity;
+import barateando.web.dto.LoginRequest;
+import barateando.web.dto.UsuarioRequest;
+import barateando.web.dto.ViajeRequest;
+import io.restassured.RestAssured;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+public class RequisitosFuncionalesIntegrationTest {
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @BeforeEach
+    void prepararPuerto(){
+        RestAssured.port = port;
+    }
+
+    @Test
+    void registrarUsuarioSinAutenticarseFunciona() {
+        UsuarioRequest usuarioFalso = new UsuarioRequest("IaN", "ianzulu@gmail.com", "admin1234");
+        String bodyJson = objectMapper.writeValueAsString(usuarioFalso);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJson)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+    }
+    @Test
+    void loginConCredencialesCorrectasDevuelveToken(){
+        UsuarioRequest usuarioFalso = new UsuarioRequest("IaN", "ianzulu97@gmail.com", "admin1234");
+        String bodyJson = objectMapper.writeValueAsString(usuarioFalso);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJson)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalso = new LoginRequest("ianzulu97@gmail.com", "admin1234");
+        String bodyJsonLogin = objectMapper.writeValueAsString(loginFalso);
+
+        String token =
+        given()
+                .contentType("application/json")
+                .body(bodyJsonLogin)
+                .when()
+                .post("/barateando/login")
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getString("token");
+        assertNotNull(token);
+
+    }
+
+    @Test
+    void LoginPasswordIncorrectoStatus401(){
+        UsuarioRequest usuarioFalso = new UsuarioRequest("IaN", "ianzulu16@gmail.com", "admin1234");
+        String bodyJson = objectMapper.writeValueAsString(usuarioFalso);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJson)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalso = new LoginRequest("ianzulu16@gmail.com", "admin1235");
+        String bodyJsonLogin = objectMapper.writeValueAsString(loginFalso);
+
+
+                    given()
+                            .contentType("application/json")
+                            .body(bodyJsonLogin)
+                            .when()
+                            .post("/barateando/login")
+                            .then()
+                            .statusCode(401);
+
+    }
+
+    @Test
+    void loginConEmailInexistenteDevuelve401(){
+        LoginRequest loginFalso = new LoginRequest("andresianzulu16@gmail.com", "admin1235");
+        String bodyJsonLogin = objectMapper.writeValueAsString(loginFalso);
+
+
+        given()
+                .contentType("application/json")
+                .body(bodyJsonLogin)
+                .when()
+                .post("/barateando/login")
+                .then()
+                .statusCode(401);
+    }
+
+    @Test
+    void getViajesSinTokenDevuelve401(){
+        given()
+                .when()
+                .get("/barateando/viajes")
+                .then()
+                .statusCode(401);
+
+    }
+
+    @Test
+    void getViajesConTokenInvalidoDevuelve401(){
+        given()
+                .header("Authorization", "Bearer algoinventado123")
+                .when()
+                .get("/barateando/viajes")
+                .then()
+                .statusCode(401);
+
+    }
+
+    @Test
+    void crearViajeAgregaUsuarioComoParticipante(){
+        UsuarioRequest usuarioFalso = new UsuarioRequest("Emma", "emmazulu97@gmail.com", "admin1234");
+        String bodyJson = objectMapper.writeValueAsString(usuarioFalso);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJson)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalso = new LoginRequest("emmazulu97@gmail.com", "admin1234");
+        String bodyJsonLogin = objectMapper.writeValueAsString(loginFalso);
+
+        String token =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLogin)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        ViajeRequest viajeFalso = new ViajeRequest("Portugal","Lisboa", LocalDate.now(),LocalDate.now().plusDays(7));
+        String bodyJsonViaje = objectMapper.writeValueAsString(viajeFalso);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + token)
+                .body(bodyJsonViaje)
+                .when()
+                .post("/barateando/viajes")
+                .then()
+                .body("participantes[0].email", equalTo("emmazulu97@gmail.com"))
+                .statusCode(200);
+
+    }
+
+
+    @Test
+    void getViajeAjenoDevuelve404(){
+      UsuarioRequest usuarioFalsoA = new UsuarioRequest("Juan", "juan@gmail.com", "admin1267");
+      String bodyJsonA = objectMapper.writeValueAsString(usuarioFalsoA);
+
+      given()
+              .contentType("application/json")
+              .body(bodyJsonA)
+              .when()
+              .post("/barateando/usuarios")
+              .then()
+              .statusCode(200);
+
+      UsuarioRequest usuarioFalsoB = new UsuarioRequest("Lee", "lee@gmail.com", "admin3456");
+      String bodyJsonB = objectMapper.writeValueAsString(usuarioFalsoB);
+
+      given()
+              .contentType("application/json")
+              .body(bodyJsonB)
+              .when()
+              .post("/barateando/usuarios")
+              .then()
+              .statusCode(200);
+
+      LoginRequest loginFalsoA = new LoginRequest("juan@gmail.com", "admin1267");
+      String bodyLoginJsonA = objectMapper.writeValueAsString(loginFalsoA);
+
+      String tokenA =
+              given()
+                      .contentType("application/json")
+                      .body(bodyLoginJsonA)
+                      .when()
+                      .post("/barateando/login")
+                      .then()
+                      .statusCode(200)
+                      .extract()
+                      .jsonPath()
+                      .getString("token");
+
+      ViajeRequest viajeFalso = new ViajeRequest("Japon" ,"Tokio",LocalDate.now(),LocalDate.now().plusDays(10));
+      String bodyJsonViajeA = objectMapper.writeValueAsString(viajeFalso);
+
+      Long viajeId =
+          given()
+                  .contentType("application/json").header("Authorization", "Bearer " + tokenA)
+                  .body(bodyJsonViajeA)
+                  .when()
+                  .post("/barateando/viajes")
+                  .then()
+                  .statusCode(200)
+                  .extract()
+                  .jsonPath()
+                  .getLong("id");
+
+      LoginRequest loginFalsoB = new LoginRequest("lee@gmail.com","admin3456");
+      String bodyJsonLoginB = objectMapper.writeValueAsString(loginFalsoB);
+
+      String tokenB =
+              given()
+                      .contentType("application/json")
+                      .body(bodyJsonLoginB)
+                      .when()
+                      .post("/barateando/login")
+                      .then()
+                      .statusCode(200)
+                      .extract()
+                      .jsonPath()
+                      .getString("token");
+
+      given()
+              .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+              .when()
+              .get("/barateando/viajes/" + viajeId)
+              .then()
+              .statusCode(404);
+
+
+
+
+
+
+    }
+
+    @Test
+    void tokenDeUsuarioEliminadoDevuelve401(){
+        UsuarioRequest usuarioFalso = new UsuarioRequest("Emi", "emi@gmail.com", "emi12345");
+        String bodyJson = objectMapper.writeValueAsString(usuarioFalso);
+
+        Long usuarioId =
+            given()
+                    .contentType("application/json")
+                    .body(bodyJson)
+                    .when()
+                    .post("/barateando/usuarios")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .jsonPath()
+                    .getLong("id");
+
+        LoginRequest loginFalso = new LoginRequest("emi@gmail.com","emi12345");
+        String bodyJsonLogin = objectMapper.writeValueAsString(loginFalso);
+
+        String token =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLogin)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + token)
+                .when()
+                .delete("/barateando/usuarios/" + usuarioId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + token)
+                .when()
+                .get("/barateando/viajes")
+                .then()
+                .statusCode(401);
+
+
+    }
+}
