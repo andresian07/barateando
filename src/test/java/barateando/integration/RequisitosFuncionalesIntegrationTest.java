@@ -505,4 +505,113 @@ public class RequisitosFuncionalesIntegrationTest {
 
 
     }
+
+    @Test
+    void deleteUsuarioAjenoDevuelve404(){
+        UsuarioRequest usuarioFalsoA = new UsuarioRequest("Martin","martin@gmail.com", "martin1234");
+        String bodyJsonA = objectMapper.writeValueAsString(usuarioFalsoA);
+
+        Long usuarioId =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonA)
+                        .when()
+                        .post("/barateando/usuarios")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getLong("id");
+
+        UsuarioRequest usuarioFalsoB = new UsuarioRequest("jhoe", "jhoe@gmail.com","jhoe1357");
+        String bodyJsonB = objectMapper.writeValueAsString(usuarioFalsoB);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJsonB)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalsoB = new LoginRequest("jhoe@gmail.com","jhoe1357");
+        String bodyJsonLoginB = objectMapper.writeValueAsString(loginFalsoB);
+
+        String tokenB =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginB)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .when()
+                .delete("/barateando/usuarios/" + usuarioId)
+                .then()
+                .statusCode(404);
+
+
+    }
+
+    @Test
+    void actualizarUsuarioAjenoDevuelve404(){
+        UsuarioRequest usuarioFalsoA = new UsuarioRequest("Erika","erika@gmail.com", "erika1234");
+        String bodyJsonA = objectMapper.writeValueAsString(usuarioFalsoA);
+
+        Long usuarioId =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonA)
+                        .when()
+                        .post("/barateando/usuarios")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getLong("id");
+
+        UsuarioRequest usuarioFalsoB = new UsuarioRequest("Chloe", "chloe@gmail.com","chloe1357");
+        String bodyJsonB = objectMapper.writeValueAsString(usuarioFalsoB);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJsonB)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalsoB = new LoginRequest("chloe@gmail.com","chloe1357");
+        String bodyJsonLoginB = objectMapper.writeValueAsString(loginFalsoB);
+
+        String tokenB =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginB)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        UsuarioUpdate usuarioUpdateFalso = new UsuarioUpdate("Lorena" , "lorena@gmail.com","lorena1234");
+        String bodyJsonUpdate = objectMapper.writeValueAsString(usuarioUpdateFalso);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .body(bodyJsonUpdate)
+                .when()
+                .put("/barateando/usuarios/" + usuarioId)
+                .then()
+                .statusCode(404);
+
+    }
 }

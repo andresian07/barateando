@@ -9,6 +9,16 @@ después el código, marcar y parar. Antes de empezar: `./gradlew test` en verde
     borrado → 401. Si no existe, agregarlo aquí.
   - Hecho cuando: la suite pasa en verde (y el caso del token está cubierto).
 
+- [ ] **T0.1. Cubrir RF-10, RF-11 y RF-12 de la spec 001 con REST Assured.** (sin RF propio)
+  - Hoy esos tres requisitos solo tienen test unitario (`UsuarioServiceTest`,
+    `ViajeServiceTest`, `GastoServiceTest`, `PresupuestoServiceTest`); falta el
+    equivalente de integración en `RequisitosFuncionalesIntegrationTest`.
+  - Tests a agregar: actualizar/borrar la cuenta de otro usuario vía HTTP → 404
+    (RF-10); `GET /barateando/viajes` de un usuario con viajes propios y ajenos
+    devuelve solo los propios (RF-11); igual para `GET /barateando/gastos` y
+    `GET /barateando/presupuestos` (RF-12).
+  - Hecho cuando: los tres tests nuevos pasan y la suite completa sigue en verde.
+
 - [ ] **T1. Extraer la comprobación de participante.** RF-1
   - Crear `ViajeAcceso` y usarlo en `ViajeService`, `GastoService` y `PresupuestoService`.
   - Tests primero: test unitario de `ViajeAcceso` (participante pasa; no participante lanza
