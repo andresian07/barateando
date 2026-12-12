@@ -1,0 +1,377 @@
+{
+	"info": {
+		"name": "Barateando",
+		"description": "Coleccion para probar manualmente el flujo de registro, login y endpoints protegidos de barateando.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{ "key": "token", "value": "{{token}}", "type": "string" }
+		]
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "token", "value": "" },
+		{ "key": "usuarioId", "value": "" },
+		{ "key": "viajeId", "value": "" },
+		{ "key": "gastoId", "value": "" },
+		{ "key": "presupuestoId", "value": "" }
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"auth": { "type": "noauth" },
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"andres@gmail.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Usuarios",
+			"item": [
+				{
+					"name": "Registrar usuario",
+					"request": {
+						"method": "POST",
+						"auth": { "type": "noauth" },
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Andres\",\n  \"email\": \"andres@gmail.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/usuarios",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "usuarios"]
+						}
+					}
+				},
+				{
+					"name": "Get usuario por id",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/usuarios/{{usuarioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "usuarios", "{{usuarioId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get todos los usuarios",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/usuarios",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "usuarios"]
+						}
+					}
+				},
+				{
+					"name": "Actualizar usuario",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Andres Actualizado\",\n  \"email\": \"andres@gmail.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/usuarios/{{usuarioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "usuarios", "{{usuarioId}}"]
+						}
+					}
+				},
+				{
+					"name": "Eliminar usuario",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/usuarios/{{usuarioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "usuarios", "{{usuarioId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Viajes",
+			"item": [
+				{
+					"name": "Crear viaje",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Viaje a Lisboa\",\n  \"destino\": \"Lisboa\",\n  \"fechaInicio\": \"2026-12-20\",\n  \"fechaFin\": \"2026-12-27\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes"]
+						}
+					}
+				},
+				{
+					"name": "Get viaje por id",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get mis viajes",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes"]
+						}
+					}
+				},
+				{
+					"name": "Actualizar viaje",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Viaje a Lisboa (actualizado)\",\n  \"destino\": \"Lisboa\",\n  \"fechaInicio\": \"2026-12-21\",\n  \"fechaFin\": \"2026-12-28\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}"]
+						}
+					}
+				},
+				{
+					"name": "Agregar participante",
+					"request": {
+						"method": "POST",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}/participantes/{{usuarioId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}", "participantes", "{{usuarioId}}"]
+						}
+					}
+				},
+				{
+					"name": "Resumen del viaje",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}/resumen",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}", "resumen"]
+						}
+					}
+				},
+				{
+					"name": "Gastos del viaje",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}/gastos",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}", "gastos"]
+						}
+					}
+				},
+				{
+					"name": "Eliminar viaje",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/viajes/{{viajeId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "viajes", "{{viajeId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Gastos",
+			"item": [
+				{
+					"name": "Crear gasto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"monto\": 45.50,\n  \"descripcion\": \"Cena\",\n  \"fechaGasto\": \"2026-12-05\",\n  \"idUsuario\": {{usuarioId}},\n  \"idViaje\": {{viajeId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/gastos",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "gastos"]
+						}
+					}
+				},
+				{
+					"name": "Get gasto por id",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/gastos/{{gastoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "gastos", "{{gastoId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get mis gastos",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/gastos",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "gastos"]
+						}
+					}
+				},
+				{
+					"name": "Actualizar gasto",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"monto\": 50.00,\n  \"descripcion\": \"Cena (actualizada)\",\n  \"fechaGasto\": \"2026-12-05\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/gastos/{{gastoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "gastos", "{{gastoId}}"]
+						}
+					}
+				},
+				{
+					"name": "Eliminar gasto",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/gastos/{{gastoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "gastos", "{{gastoId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Presupuestos",
+			"item": [
+				{
+					"name": "Crear presupuesto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"montoPresupuesto\": 1000.00,\n  \"idViaje\": {{viajeId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/presupuestos",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "presupuestos"]
+						}
+					}
+				},
+				{
+					"name": "Get presupuesto por id",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/presupuestos/{{presupuestoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "presupuestos", "{{presupuestoId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get mis presupuestos",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/presupuestos",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "presupuestos"]
+						}
+					}
+				},
+				{
+					"name": "Actualizar presupuesto",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"montoPresupuesto\": 1200.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barateando/presupuestos/{{presupuestoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "presupuestos", "{{presupuestoId}}"]
+						}
+					}
+				},
+				{
+					"name": "Eliminar presupuesto",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/barateando/presupuestos/{{presupuestoId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["barateando", "presupuestos", "{{presupuestoId}}"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
