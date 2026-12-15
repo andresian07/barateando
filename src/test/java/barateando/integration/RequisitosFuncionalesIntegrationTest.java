@@ -614,4 +614,228 @@ public class RequisitosFuncionalesIntegrationTest {
                 .statusCode(404);
 
     }
+
+    @Test
+    void getViajesSoloDevuelveLosPropios (){
+        UsuarioRequest usuarioFalsoA = new UsuarioRequest("emy","emy@gmail.com","admin1234");
+        String bodyJsonA = objectMapper.writeValueAsString(usuarioFalsoA);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJsonA)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalsoA = new LoginRequest("emy@gmail.com", "admin1234");
+        String bodyJsonLoginA = objectMapper.writeValueAsString(loginFalsoA);
+
+        String tokenA =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginA)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        UsuarioRequest usuarioFalsoB = new UsuarioRequest("tatiana", "tatiana@gmail.com", "tatiana1234");
+        String bodyJsonB = objectMapper.writeValueAsString(usuarioFalsoB);
+
+        given()
+                .contentType("application/json")
+                .body(bodyJsonB)
+                .when()
+                .post("/barateando/usuarios")
+                .then()
+                .statusCode(200);
+
+        LoginRequest loginFalsoB = new LoginRequest("tatiana@gmail.com", "tatiana1234");
+        String bodyJsonLoginB = objectMapper.writeValueAsString(loginFalsoB);
+
+
+        String tokenB =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginB)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        ViajeRequest viajeFalsoA = new ViajeRequest("Albania" , "tirana", LocalDate.now(),LocalDate.now().plusDays(7));
+        String bodyJsonViajeA = objectMapper.writeValueAsString(viajeFalsoA);
+
+                given()
+                        .contentType("application/json").header("Authorization", "Bearer " + tokenA)
+                        .body(bodyJsonViajeA)
+                        .when()
+                        .post("/barateando/viajes")
+                        .then()
+                        .statusCode(200);
+
+        ViajeRequest viajeFalsoB = new ViajeRequest("Kenia","tour cafe", LocalDate.now(),LocalDate.now().plusDays(6));
+        String bodyJsonViajeB = objectMapper.writeValueAsString(viajeFalsoB);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .body(bodyJsonViajeB)
+                .when()
+                .post("/barateando/viajes")
+                .then()
+                .statusCode(200);
+
+
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .when()
+                .get("/barateando/viajes")
+                .then()
+                .body("[0].participantes[0].email", equalTo("tatiana@gmail.com"))
+                .body("size()",equalTo(1))
+                .statusCode(200);
+
+
+    }
+
+    @Test
+    void getGastosViajeSoloDevuelveLosPropios(){
+        UsuarioRequest usuarioFalsoA = new UsuarioRequest("jaime","jaime@gmail.com","admin1234");
+        String bodyJsonA = objectMapper.writeValueAsString(usuarioFalsoA);
+
+        Long usuadioIdA =
+            given()
+                    .contentType("application/json")
+                    .body(bodyJsonA)
+                    .when()
+                    .post("/barateando/usuarios")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .jsonPath()
+                    .getLong("id");
+
+        LoginRequest loginFalsoA = new LoginRequest("jaime@gmail.com", "admin1234");
+        String bodyJsonLoginA = objectMapper.writeValueAsString(loginFalsoA);
+
+        String tokenA =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginA)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        UsuarioRequest usuarioFalsoB = new UsuarioRequest("viviana", "viviana@gmail.com", "viviana1234");
+        String bodyJsonB = objectMapper.writeValueAsString(usuarioFalsoB);
+
+        Long usuarioIdB =
+            given()
+                    .contentType("application/json")
+                    .body(bodyJsonB)
+                    .when()
+                    .post("/barateando/usuarios")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .jsonPath()
+                    .getLong("id");
+
+        LoginRequest loginFalsoB = new LoginRequest("viviana@gmail.com", "viviana1234");
+        String bodyJsonLoginB = objectMapper.writeValueAsString(loginFalsoB);
+
+
+        String tokenB =
+                given()
+                        .contentType("application/json")
+                        .body(bodyJsonLoginB)
+                        .when()
+                        .post("/barateando/login")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .jsonPath()
+                        .getString("token");
+
+        ViajeRequest viajeFalsoA = new ViajeRequest("Grecia" , "atenas", LocalDate.now(),LocalDate.now().plusDays(7));
+        String bodyJsonViajeA = objectMapper.writeValueAsString(viajeFalsoA);
+
+        Long viajeIdA =
+            given()
+                    .contentType("application/json").header("Authorization", "Bearer " + tokenA)
+                    .body(bodyJsonViajeA)
+                    .when()
+                    .post("/barateando/viajes")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .jsonPath()
+                    .getLong("id");
+
+        GastoRequest gastoFalsoA = new GastoRequest(BigDecimal.valueOf(300), "hoteles", LocalDate.now(), usuadioIdA, viajeIdA
+        );
+        String bodyJsonGastoA = objectMapper.writeValueAsString(gastoFalsoA);
+
+        given()
+
+
+
+                .contentType("application/json").header("Authorization", "Bearer " + tokenA)
+                .body(bodyJsonGastoA)
+                .when()
+                .post("/barateando/gastos")
+                .then()
+                .statusCode(200);
+
+
+
+        ViajeRequest viajeFalsoB = new ViajeRequest("Marruecos","tour sahara", LocalDate.now(),LocalDate.now().plusDays(6));
+        String bodyJsonViajeB = objectMapper.writeValueAsString(viajeFalsoB);
+
+        Long viajeIdB =
+            given()
+                    .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                    .body(bodyJsonViajeB)
+                    .when()
+                    .post("/barateando/viajes")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .jsonPath()
+                    .getLong("id");
+
+        GastoRequest gastoFalsoB = new GastoRequest(BigDecimal.valueOf(350), "comida", LocalDate.now(), usuarioIdB, viajeIdB
+        );
+        String bodyJsonGastoB = objectMapper.writeValueAsString(gastoFalsoB);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .body(bodyJsonGastoB)
+                .when()
+                .post("/barateando/gastos")
+                .then()
+                .statusCode(200);
+
+        given()
+                .contentType("application/json").header("Authorization", "Bearer " + tokenB)
+                .when()
+                .get("/barateando/gastos")
+                .then()
+                .body("[0].descripcion",equalTo("comida"))
+                .body("size()",equalTo(1))
+                .statusCode(200);
+
+    }
 }

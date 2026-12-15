@@ -14,9 +14,10 @@ después el código, marcar y parar. Antes de empezar: `./gradlew test` en verde
     `ViajeServiceTest`, `GastoServiceTest`, `PresupuestoServiceTest`); falta el
     equivalente de integración en `RequisitosFuncionalesIntegrationTest`.
   - Tests a agregar: actualizar/borrar la cuenta de otro usuario vía HTTP → 404
-    (RF-10); `GET /barateando/viajes` de un usuario con viajes propios y ajenos
-    devuelve solo los propios (RF-11); igual para `GET /barateando/gastos` y
-    `GET /barateando/presupuestos` (RF-12).
+    (RF-10, hecho); `GET /barateando/viajes` de un usuario con viajes propios y
+    ajenos devuelve solo los propios (RF-11, hecho); igual para
+    `GET /barateando/gastos` (hecho) y `GET /barateando/presupuestos`
+    (RF-12, pendiente).
   - Hecho cuando: los tres tests nuevos pasan y la suite completa sigue en verde.
 
 - [ ] **T1. Extraer la comprobación de participante.** RF-1
